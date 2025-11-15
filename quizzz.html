@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz IA - 10 Domande Super</title>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f0f4f8;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .quiz-container {
+            width: 100%;
+            max-width: 650px;
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        h1 {
+            color: #1a73e8;
+            margin-bottom: 30px;
+        }
+        /* Stile per la singola domanda/scheda */
+        .question-card {
+            display: none; /* Inizialmente tutte nascoste */
+            animation: fadeIn 0.5s;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .question-card h3 {
+            margin-top: 0;
+            color: #333;
+        }
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background-color: #e8f0fe;
+            color: #1a73e8;
+            border: 2px solid #c8dafc;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+        .options button:hover:not(:disabled) {
+            background-color: #d2e3fc;
+            border-color: #1a73e8;
+        }
+        .options button:disabled {
+            cursor: default;
+        }
+
+        /* Feedback Styles */
+        .feedback-box {
+            min-height: 50px;
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+        }
+        .feedback-box.correct {
+            background-color: #e6ffed;
+            color: #008744;
+            border: 1px solid #008744;
+        }
+        .feedback-box.wrong {
+            background-color: #ffeeee;
+            color: #d93025;
+            border: 1px solid #d93025;
+        }
+
+        /* Navigazione */
+        .navigation {
+            margin-top: 20px;
+        }
+        .navigation button {
+            padding: 10px 20px;
+            margin-left: 10px;
+            font-size: 1em;
+            background-color: #1a73e8;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .navigation button:disabled {
+            background-color: #a0c3ff;
+            cursor: not-allowed;
+        }
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+        }
+        #punteggio {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #1a73e8;
+            margin-bottom: 15px;
+        }
+        /* Stili per il riepilogo finale */
+        .final-summary {
+            text-align: left;
+            margin-top: 20px;
+            border-top: 1px solid #ccc;
+            padding-top: 15px;
+        }
+        .final-summary h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .final-summary p {
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <h1>🤖 Quiz Pro: Intelligenza Artificiale (10 Domande)</h1>
+        <div id="quiz-intro" style="text-align: center;">
+            <p>Metti alla prova le tue conoscenze sul Machine Learning e i robot!</p>
+            <button id="start-button" onclick="iniziaQuiz()">Inizia la Sfida!</button>
+        </div>
+
+        <div id="quiz-content" style="display: none;">
+            <div id="punteggio">Punteggio: 0/10 | Domanda <span id="current-q-number">1</span> di 10</div>
+
+            <div id="domande-wrapper">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // Array contenente tutte le 10 domande
+        const quizData = [
+            {
+                domanda: "1. Qual è il nome dato alla capacità di un'IA di capire e generare il linguaggio umano?",
+                opzioni: {
+                    A: "Computer Vision",
+                    B: "Natural Language Processing (NLP)",
+                    C: "Robotics Engineering",
+                    D: "Deep Reinforcement"
+                },
+                corretta: "B",
+                spiegazione: "L'NLP (Elaborazione del Linguaggio Naturale) è il campo dell'IA che permette alle macchine di leggere, comprendere e rispondere al linguaggio umano."
+            },
+            {
+                domanda: "2. Cosa si intende per 'rete neurale' (Neural Network)?",
+                opzioni: {
+                    A: "Un insieme di cavi elettrici nel computer.",
+                    B: "Un sistema di algoritmi ispirato al cervello umano.",
+                    C: "Il software per disegnare i robot.",
+                    D: "Un tipo di intelligenza degli insetti."
+                },
+                corretta: "B",
+                spiegazione: "Una rete neurale è un modello di IA la cui struttura è ispirata alle interconnessioni dei neuroni biologici, usata per il Machine Learning avanzato."
+            },
+            {
+                domanda: "3. Qual è la differenza principale tra un algoritmo di IA e un programma tradizionale?",
+                opzioni: {
+                    A: "L'IA è più veloce.",
+                    B: "L'IA può imparare e migliorare dai dati, il programma tradizionale segue istruzioni fisse.",
+                    C: "Il programma tradizionale è scritto solo in Python.",
+                    D: "Non c'è nessuna differenza."
+                },
+                corretta: "B",
+                spiegazione: "La caratteristica distintiva dell'IA è la sua capacità di 'imparare' e adattarsi (Machine Learning), mentre i programmi classici eseguono solo le istruzioni esplicite."
+            },
+            {
+                domanda: "4. Se un'IA è 'addestrata' con dati etichettati (es. 'questa è una mela'), si parla di...",
+                opzioni: {
+                    A: "Apprendimento Non Supervisionato",
+                    B: "Apprendimento per Rinforzo",
+                    C: "Apprendimento Supervisionato",
+                    D: "Regressione Lineare"
+                },
+                corretta: "C",
+                spiegazione: "Nell'Apprendimento Supervisionato, l'algoritmo viene 'supervisionato' fornendogli sia l'input che il corretto output (l'etichetta)."
+            },
+            {
+                domanda: "5. Quale di questi NON è un assistente vocale basato su IA?",
+                opzioni: {
+                    A: "Amazon Alexa",
+                    B: "Google Assistant",
+                    C: "Apple Siri",
+                    D: "Microsoft Word"
+                },
+                corretta: "D",
+                spiegazione: "Microsoft Word è un programma di videoscrittura. Alexa, Google Assistant e Siri sono assistenti vocali basati su IA (NLP)."
+            },
+            {
+                domanda: "6. Quale termine descrive meglio l'IA che può svolgere compiti come risolvere problemi e ragionare su argomenti diversi (ancora ipotetica)?",
+                opzioni: {
+                    A: "Narrow AI (IA Debole)",
+                    B: "General AI (IA Forte)",
+                    C: "Machine Learning",
+                    D: "Blockchain"
+                },
+                corretta: "B",
+                spiegazione: "L'IA Forte (o AGI - Artificial General Intelligence) è l'obiettivo di creare una macchina con intelligenza pari a quella umana su qualsiasi compito."
+            },
+            {
+                domanda: "7. I sistemi di raccomandazione di Netflix o Spotify utilizzano quale tipo di tecnologia IA?",
+                opzioni: {
+                    A: "Robotica fisica",
+                    B: "Visione artificiale",
+                    C: "Machine Learning per predire i gusti",
+                    D: "Un semplice database"
+                },
+                corretta: "C",
+                spiegazione: "I sistemi di raccomandazione utilizzano algoritmi di Machine Learning per analizzare le tue scelte passate e suggerire contenuti che potrebbero piacerti."
+            },
+            {
+                domanda: "8. Cosa significa il termine 'Algoritmo' nel contesto dell'IA?",
+                opzioni: {
+                    A: "Un errore nel programma.",
+                    B: "Una serie di istruzioni ben definite per risolvere un problema.",
+                    C: "Un tipo di linguaggio di programmazione.",
+                    D: "La memoria del computer."
+                },
+                corretta: "B",
+                spiegazione: "L'algoritmo è la 'ricetta' o la serie di passaggi logici che il computer segue per eseguire un compito o prendere una decisione."
+            },
+            {
+                domanda: "9. Quale di queste è una minaccia o preoccupazione etica comunemente associata all'IA?",
+                opzioni: {
+                    A: "I computer prenderanno il sopravvento sul mondo (Subito).",
+                    B: "Perdita di posti di lavoro a causa dell'automazione.",
+                    C: "I robot non avranno più bisogno di ricaricarsi.",
+                    D: "Internet smetterà di funzionare."
+                },
+                corretta: "B",
+                spiegazione: "Una preoccupazione molto reale e attuale è l'impatto dell'automazione guidata dall'IA sulla perdita di posti di lavoro in alcuni settori."
+            },
+            {
+                domanda: "10. In quale campo il 'Computer Vision' (Visione Artificiale) è più utilizzato?",
+                opzioni: {
+                    A: "Traduzione di lingue straniere.",
+                    B: "Guida autonoma (riconoscimento di segnali e oggetti).",
+                    C: "Creazione di musica.",
+                    D: "Scrittura di saggi."
+                },
+                corretta: "B",
+                spiegazione: "La Visione Artificiale è fondamentale per la guida autonoma, permettendo all'auto di 'vedere' e interpretare l'ambiente circostante."
+            }
+        ];
+
+        let punteggio = 0;
+        let currentQuestionIndex = 0;
+        let risposteUtente = {}; 
+
+        // 1. Funzione di setup e start del quiz
+        function iniziaQuiz() {
+            // Messaggio personalizzato (come richiesto dalle istruzioni originali)
+            prompt("Sei pronto per affrontare le 10 domande sull'IA? Inserisci il tuo nome per cominciare:");
+            
+            document.getElementById('quiz-intro').style.display = 'none';
+            document.getElementById('quiz-content').style.display = 'block';
+
+            caricaDomanda(currentQuestionIndex);
+        }
+
+        // 2. Funzione per caricare la domanda corrente
+        function caricaDomanda(index) {
+            const wrapper = document.getElementById('domande-wrapper');
+            wrapper.innerHTML = ''; // Pulisce la scheda precedente
+
+            if (index >= quizData.length) {
+                risultatoFinale();
+                return;
+            }
+
+            const data = quizData[index];
+            document.getElementById('current-q-number').textContent = index + 1;
+            const totalQuestions = quizData.length;
+
+            // Il testo del pulsante cambia all'ultima domanda
+            const nextButtonText = (index === totalQuestions - 1) ? 'Termina Quiz &raquo;' : 'Avanti &raquo;';
+
+            // Costruisce il codice HTML per la scheda della domanda
+            const cardHtml = `
+                <div class="question-card" id="q-${index}" style="display: block;">
+                    <h3>${data.domanda}</h3>
+                    <div class="options">
+                        ${Object.keys(data.opzioni).map(key => `
+                            <button onclick="rispondi(${index}, '${key}', this)">${data.opzioni[key]}</button>
+                        `).join('')}
+                    </div>
+                    <div id="feedback-${index}" class="feedback-box"></div>
+                </div>
+                <div class="navigation" id="nav-${index}">
+                    <button onclick="prossimaDomanda()" disabled>${nextButtonText}</button>
+                </div>
+            `;
+            wrapper.innerHTML = cardHtml;
+        }
+
+        // 3. Funzione per gestire la risposta
+        function rispondi(index, rispostaUtenteTesto, bottoneCliccato) {
+            // Se la domanda ha già una risposta memorizzata, esci
+            if (risposteUtente[index] !== undefined) return;
+
+            // Estrai l'etichetta (A, B, C, D) dal testo del bottone cliccato
+            const rispostaUtenteLettera = Object.keys(quizData[index].opzioni).find(key => quizData[index].opzioni[key] === rispostaUtenteTesto);
+            
+            risposteUtente[index] = rispostaUtenteLettera;
+            const data = quizData[index];
+            const feedbackBox = document.getElementById(`feedback-${index}`);
+
+            // Disabilita tutti i bottoni della domanda
+            bottoneCliccato.parentElement.querySelectorAll('button').forEach(btn => {
+                btn.disabled = true;
+                if (btn !== bottoneCliccato) {
+                    btn.style.opacity = 0.6; 
+                }
+            });
+
+            // Logica del punteggio e del feedback
+            if (rispostaUtenteLettera === data.corretta) {
+                punteggio++;
+                feedbackBox.textContent = `✅ CORRETTO! Sei fortissimo! ${data.spiegazione}`;
+                feedbackBox.classList.add('correct');
+                bottoneCliccato.style.backgroundColor = '#008744'; // Verde
+                bottoneCliccato.style.color = 'white';
+            } else {
+                feedbackBox.textContent = `❌ ERRATO! La risposta corretta era ${data.corretta}. ${data.spiegazione}`;
+                feedbackBox.classList.add('wrong');
+                bottoneCliccato.style.backgroundColor = '#d93025'; // Rosso
+                bottoneCliccato.style.color = 'white';
+
+                // Evidenzia la risposta corretta 
+                bottoneCliccato.parentElement.querySelectorAll('button').forEach(btn => {
+                    if (quizData[index].opzioni[data.corretta] === btn.textContent) {
+                         btn.style.border = '3px solid #008744'; // Bordo verde per la corretta
+                    }
+                });
+            }
+            
+            feedbackBox.style.display = 'block';
+            document.getElementById('punteggio').textContent = `Punteggio: ${punteggio}/${quizData.length} | Domanda ${index + 1} di ${quizData.length}`;
+            
+            // Abilita il pulsante "Avanti"
+            document.querySelector(`#nav-${index} button`).disabled = false;
+        }
+
+        // 4. Funzione per passare alla domanda successiva
+        function prossimaDomanda() {
+            currentQuestionIndex++;
+            caricaDomanda(currentQuestionIndex);
+        }
+
+        // 5. Funzione per il risultato finale
+        function risultatoFinale() {
+            document.getElementById('quiz-content').style.display = 'none';
+            document.getElementById('punteggio').style.display = 'none';
+
+            let messaggio = "";
+            let emoji = "";
+
+            if (punteggio === quizData.length) {
+                emoji = "👑";
+                messaggio = `FANTASTICO! Hai fatto il punteggio pieno (${punteggio}/${quizData.length})! Sei un ${emoji} Mago Assoluto dell'Intelligenza Artificiale!`;
+            } else if (punteggio >= 8) {
+                emoji = "🌟";
+                messaggio = `STREPITOSO! ${punteggio}/${quizData.length}. Sei un vero esperto! Continua a esplorare il mondo tech.`;
+            } else if (punteggio >= 5) {
+                emoji = "👍";
+                messaggio = `BUON LAVORO! ${punteggio}/${quizData.length}. Le basi le hai! C'è ancora da imparare, ma sei sulla buona strada.`;
+            } else {
+                emoji = "💡";
+                messaggio = `CI SIAMO QUASI! ${punteggio}/${quizData.length}. Hai le prime nozioni, ora approfondisci! L'IA ti aspetta.`;
+            }
+
+            // Messaggio finale personalizzato tramite alert()
+            alert(`${emoji} RISULTATO FINALE: ${punteggio}/${quizData.length}\n\n${messaggio}`);
+            
+            const finaleHtml = `
+                <h2>🎉 Quiz Terminato!</h2>
+                <div class="score-box" style="background-color: #ffc107; padding: 15px; border-radius: 8px;">
+                    Il tuo Punteggio Finale è: **${punteggio}** su ${quizData.length}
+                </div>
+                <p style="font-size: 1.2em; margin-top: 20px;">${messaggio}</p>
+                
+                <div class="final-summary">
+                    <h3>🔍 Riepilogo Risposte Date:</h3>
+                    ${quizData.map((q, i) => `
+                        <p style="color: ${risposteUtente[i] === q.corretta ? '#008744' : '#d93025'};">
+                            <strong>D${i + 1}:</strong> ${q.domanda.substring(3, 30)}... -> 
+                            ${risposteUtente[i] ? 'Hai risposto ' + risposteUtente[i] + (risposteUtente[i] === q.corretta ? ' (Corretto)' : ' (Sbagliato)') : 'Non Risposto'}
+                        </p>
+                    `).join('')}
+                </div>
+                
+                <button onclick="window.location.reload()" style="margin-top: 30px;">Ricomincia la Sfida</button>
+            `;
+
+            document.getElementById('domande-wrapper').innerHTML = finaleHtml;
+            document.getElementById('quiz-intro').style.display = 'block'; 
+            document.getElementById('start-button').style.display = 'none';
+        }
+    </script>
+
+</body>
+</html>
